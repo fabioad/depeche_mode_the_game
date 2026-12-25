@@ -12,3 +12,13 @@ __pycache__/
 # ROMs que saem do `make` em game/ (as outras .sfc sao fonte de recuperacao e ficam no git)
 /game/dmgame.sfc
 /art/redesenho/out/dmgame_teste.sfc
+
+# soundtest_harmonia/: sai de tools/harmonia.py, recursos/telas.py e `make`
+/soundtest_harmonia/gfx/
+/soundtest_harmonia/audio/banco.bin
+/soundtest_harmonia/audio/antigo.bin
+/soundtest_harmonia/data.h
+/soundtest_harmonia/data.asm
+/soundtest_harmonia/hdr.asm
+/soundtest_harmonia/*.sfc
+/soundtest_harmonia/*.log

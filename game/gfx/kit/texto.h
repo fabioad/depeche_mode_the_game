@@ -14,6 +14,7 @@
 #define FONTE_TITULO 3 /* titulos grandes (24 px) */
 #define FONTE_LOGO 4   /* fino e espacado, como o DEPECHE MODE (24 px) */
 #define FONTE_HUD 5    /* placar: menor, com contorno (gera por gerar_fontes.py) */
+#define FONTE_MINI 6   /* avisos: a menor (8 px), sem os botoes */
 
 /* cores: usam as cores 16 a 31 da paleta (paletas 4 a 7 do BG3) */
 #define COR_BRANCO 0

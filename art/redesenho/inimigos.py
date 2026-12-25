@@ -199,7 +199,8 @@ def encaixa_q(rgb, alfa, larg, alt, base_y, pal):
 
 
 def le_folha(nome, alto=57, alto_caido=28):
-    """recorta as 16 poses da folha 4x4 e devolve (rgb, alfa) reduzidos"""
+    """recorta as 16 poses da folha 4x4 e devolve (rgb, alfa) reduzidos,
+    todas na escala da pose em pe (montar.alto_na_escala)"""
     path = os.path.join(FONTES, f'inim_{nome}.png')
     poses = montar.celulas(path, 4, 4)
     deit = montar.deitado(path, (768, 768))
@@ -210,9 +211,9 @@ def le_folha(nome, alto=57, alto_caido=28):
         if p is None:
             raise SystemExit(f'inim_{nome}: quadro {i} nao encontrado')
         if i == 5:
-            frames.append(montar.reduz(p, alto_caido, 60, 60))
+            frames.append(montar.reduz(p, min(alto_caido, montar.alto_na_escala(p, poses[0], alto)), 60, 60))
         else:
-            frames.append(montar.reduz(p, alto, 30, 30))
+            frames.append(montar.reduz(p, montar.alto_na_escala(p, poses[0], alto), 30, 30))
     return frames
 
 

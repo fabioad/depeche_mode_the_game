@@ -15,13 +15,10 @@ CHEIO = ['........', '.11..11.', '12211221', '12222221',
 
 
 def tile(linhas, cor):
-    out = bytearray()
-    for y in range(8):
-        for x in range(0, 8, 2):
-            a = cor if linhas[y][x] in '12' else 0
-            b = cor if linhas[y][x + 1] in '12' else 0
-            out.append(a | (b << 4))
-    return bytes(out)
+    """4bpp do SNES: planos 0 e 1 intercalados por linha, depois 2 e 3"""
+    plano = [[sum((cor >> p & 1) << (7 - x) for x in range(8) if linhas[y][x] in '12')
+              for y in range(8)] for p in range(4)]
+    return bytes(plano[p + k][y] for p in (0, 2) for y in range(8) for k in (0, 1))
 
 
 def main():

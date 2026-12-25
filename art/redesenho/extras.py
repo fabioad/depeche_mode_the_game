@@ -108,6 +108,45 @@ CAIXA = _grid([
 ])
 
 
+# nota musical 16x16 e a meia onda 8x16 (a outra metade e a mesma, espelhada): golpes da banda
+NOTA = _grid([
+    "................",
+    ".....111111111..",
+    ".....155555551..",
+    ".....155555551..",
+    ".....151111151..",
+    ".....151...151..",
+    ".....151...151..",
+    ".....151...151..",
+    ".....151...151..",
+    "..111151.111151.",
+    ".1225551.1225551",
+    ".1255561.1255561",
+    ".1555661.1555661",
+    ".1566661.1566661",
+    "..11111...11111.",
+    "................",
+])
+ONDA = _grid([
+    "111.....",
+    "1851....",
+    ".1851...",
+    ".1881...",
+    "..1851..",
+    "..1881..",
+    "..12881.",
+    "...1281.",
+    "...1281.",
+    "...12881",
+    "...12881",
+    "....1281",
+    "....1281",
+    "....1281",
+    "....1281",
+    "....1281",
+])
+
+
 def tile4(g, x0, y0):
     out = bytearray()
     for pl in (0, 2):
@@ -133,7 +172,9 @@ def monta():
     tiles += bloco16(LENCO, 0, 0)      # lençol topo     (tiles 8..11)
     tiles += bloco16(LENCO, 0, 16)     # lençol base     (tiles 12..15)
     tiles += bloco16(CAIXA, 0, 0)      # caixinha        (tiles 16..19)
-    assert len(tiles) == 20 * 32
+    tiles += bloco16(NOTA, 0, 0)       # nota            (tiles 20..23)
+    tiles += tile4(ONDA, 0, 0) + tile4(ONDA, 0, 8)      # onda (24, 25)
+    assert len(tiles) == 26 * 32
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'extra2_til.bin'), 'wb').write(tiles)
     # previa: carro + lençol + caixinha lado a lado, 6x

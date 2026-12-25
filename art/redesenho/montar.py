@@ -12,7 +12,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -38,9 +38,23 @@ def verde(a):
     return (g > r + 24) & (g > b + 24) & (g > 70)
 
 
+# as folhas do Alan e do Vince trazem a cabeca do adversario colada na pose do arremesso
+SOBRA = {'alan.png': [(811, 1570), (960, 1570), (960, 1780), (826, 1780), (832, 1747), (842, 1735), (850, 1716), (850, 1691), (811, 1691)],
+         'vince.jpg': [(512, 1790), (700, 1790), (700, 1822), (695, 1823), (695, 1843), (690, 1844), (690, 1863), (686, 1870),
+                       (686, 1880), (681, 1882), (681, 1909), (675, 1911), (675, 1920), (670, 1922), (670, 1935), (512, 1935)]}
+
+
+def abre(caminho):
+    """a folha em RGB, com as sobras cobertas de verde"""
+    im = Image.open(caminho).convert('RGB')
+    if os.path.basename(caminho) in SOBRA:
+        ImageDraw.Draw(im).polygon(SOBRA[os.path.basename(caminho)], fill=(0, 255, 0))
+    return im
+
+
 def celulas(caminho, cols, linhas):
     """devolve a lista de recortes RGBA, um por celula da grade"""
-    im = Image.open(caminho).convert('RGB')
+    im = abre(caminho)
     a = np.asarray(im).astype(np.int16)
     corpo = ~verde(a)
     h, w = corpo.shape
@@ -67,6 +81,62 @@ def celulas(caminho, cols, linhas):
             caixa = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
             saida.append(recorte(a[y0:y0 + ch, x0:x0 + cw], m, caixa))
     return saida
+
+
+def figuras(caminho):
+    """todas as figuras soltas da folha, sem cortar na linha da grade:
+    lista de (coluna do centro, linha do centro, recorte)"""
+    im = abre(caminho)
+    a = np.asarray(im).astype(np.int16)
+    lab, n = ndi.label(~verde(a), ndi.generate_binary_structure(2, 2))
+    tam = np.bincount(lab.ravel())
+    saida = []
+    for k, s in enumerate(ndi.find_objects(lab), 1):
+        if tam[k] < 15000:
+            continue
+        m = np.zeros(lab.shape, bool)
+        m[s] = ndi.binary_erosion(np.pad(ndi.binary_fill_holes(lab[s] == k), 1), np.ones((3, 3), bool))[1:-1, 1:-1]
+        ys, xs = np.nonzero(m)
+        caixa = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        saida.append(((caixa[0] + caixa[2]) / 2, (caixa[1] + caixa[3]) / 2, recorte(a, m, caixa)))
+    return saida
+
+
+def passo_do_meio(anda, parado):
+    """tronco e bracos de quem anda sobre as pernas da pose parada (Martin)"""
+    a, p = np.asarray(anda).copy(), np.asarray(parado)
+    cinto = round(len(a) * .535)
+    pele = (a[..., 0] > 120) & (a[..., 0] > a[..., 2] + 40) & (a[..., 3] > 0)
+    pele[:cinto - 20] = False
+    maos = ndi.binary_dilation(pele, np.ones((9, 9), bool)) & (a[..., 3] > 0)
+
+    def tronco(z):                     # alinha pelo cinto, sem contar os bracos
+        esc = (z[cinto, :, 3] > 0) & (z[cinto, :, :3].max(1) < 120)
+        return int(np.nonzero(esc)[0].mean())
+    dx = tronco(a) - tronco(p)
+    r = np.zeros((max(len(a), len(p)), a.shape[1] + 200, 4), np.uint8)
+    x = 100 + dx
+    r[cinto:len(p), x:x + p.shape[1]] = p[cinto:]
+    r[:cinto, 100:100 + a.shape[1]] = a[:cinto]
+    z = r[:len(a), 100:100 + a.shape[1]]
+    z[maos] = a[maos]
+    ys, xs = np.nonzero(r[..., 3])
+    return Image.fromarray(r[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 'RGBA')
+
+
+def folha_4x4(nome):
+    """Martin e Alan: as poses passam da linha da grade; pega a figura inteira"""
+    poses = [None] * 16
+    for x, y, im in figuras(acha(nome)):
+        poses[int(y // 512) * 4 + int(x // 512)] = im
+    # o segundo soco perdeu os pes quando a descida foi refeita: vem da folha original
+    poses[6] = next(im for x, y, im in figuras(acha(nome + '-orig')) if y // 512 == 1 and x // 512 == 2)
+    if nome == 'alan':                 # seis figuras na primeira linha: parado e cinco passos
+        f = [im for x, y, im in sorted((q for q in figuras(acha(nome)) if q[1] < 512), key=lambda q: q[0])]
+        poses[:4] = [f[0], f[1], f[5], f[3]]
+    else:                              # os tres passos sao iguais
+        poses[2] = passo_do_meio(poses[1], poses[0])
+    return poses
 
 
 def recorte(a, m, caixa):
@@ -144,6 +214,14 @@ def reduz(im, alto_alvo, largo_alvo, largo_max):
     return rgb, alfa
 
 
+def alto_na_escala(im, parado, alto=57):
+    """altura da pose na mesma escala da pose em pe (que ocupa 'alto' pontos). Sem isso
+    o caido, o agachado e o encolhido no ar seriam ampliados ate encher o quadro.
+    Diferencas pequenas (andar, socos) ficam em 'alto', para a cabeca nao tremer."""
+    h = round(im.size[1] * alto / parado.size[1])
+    return h if h < alto * 0.93 else alto
+
+
 def quantiza(rgb, alfa, pal):
     cores = np.array(pal[1:], dtype=np.int32)
     d = ((rgb[:, :, None, :].astype(np.int32) - cores[None, None]) ** 2).sum(3)
@@ -185,7 +263,7 @@ def quadros(nome):
         if deit is None:
             deit = deitado(os.path.join(FONTES, 'dave-piloto.jpg'), (384, 768))
     else:
-        poses = celulas(acha(nome), 4, 4)
+        poses = folha_4x4(nome) if nome in ('martin', 'alan') else celulas(acha(nome), 4, 4)
         deit = deitado(acha(nome), (768, 768))
     if deit is not None:
         poses[5] = deit
@@ -194,9 +272,14 @@ def quadros(nome):
         if p is None:
             raise SystemExit(f'{nome}: quadro {i} ({QUADROS[i]}) nao encontrado')
         if i == 5:
-            saida.append((encaixa(p, 64, 32, 28, 60, 60, 30), True))
+            alto = min(28, alto_na_escala(p, poses[0]))
+            if nome == 'dave':
+                alto = 22       # na folha dele o caido foi desenhado menor que o resto
+            saida.append((encaixa(p, 64, 32, alto, 60, 60, 30), True))
         else:
-            saida.append((encaixa(p, 32, 64, 57, 30, 30, 62), False))
+            na_escala = (15,) if nome == 'dave' else (9, 15)      # agachado e voadora
+            alto = alto_na_escala(p, poses[0]) if i in na_escala else 57
+            saida.append((encaixa(p, 32, 64, alto, 30, 30, 62), False))
     return saida
 
 

@@ -21,6 +21,7 @@ FONTES = [
     ('TITULO', 'Regular', 24, 3, 19, 0, False),   # nome da musica
     ('LOGO', 'Light', 25, 3, 20, 3, False),       # DEPECHE MODE fino e espacado
     ('HUD', 'Bold', 10, 2, 11, 0, True),          # placar do jogo: menor, com contorno para ler sobre o cenario
+    ('MINI', 'Medium', 8, 1, 7, 1, False),        # aviso de fan game no titulo: 8 px de altura, sem botoes
 ]
 LETRAS = [chr(c) for c in range(0x20, 0x7F)] + list('ÁÀÂÃÇÉÊÍÓÔÕÚÜÑáàâãçéêíóôõúüñºª·×')
 BOTOES = ['A', 'B', 'X', 'Y', 'L', 'R', 'START', 'SELECT']     # codigos 1..8; 9 = cima/baixo; 11 = esq/dir
@@ -132,8 +133,9 @@ for i, (nome, peso, corpo, tiles, base, extra, contorno) in enumerate(FONTES):
     ofs, larg, dados = [0] * 256, [0] * 256, bytearray()
     faz = letra_contorno if contorno else letra
     itens = [(ord(c), *faz(cabe(peso, corpo, c, base, alt), c, base, alt)) for c in LETRAS]
-    itens += [(k + 1, *botao(b, alt, base)) for k, b in enumerate(BOTOES)]
-    itens += [(COD_V, *setas(True, alt, base)), (COD_H, *setas(False, alt, base))]
+    if tiles > 1:
+        itens += [(k + 1, *botao(b, alt, base)) for k, b in enumerate(BOTOES)]
+        itens += [(COD_V, *setas(True, alt, base)), (COD_H, *setas(False, alt, base))]
     for cod, im, w in itens:
         _, d = colunas(im, w)
         # letra = deslocamento dentro do bloco; largura 0 = nao existe na fonte

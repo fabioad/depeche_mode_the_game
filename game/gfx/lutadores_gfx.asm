@@ -176,3 +176,121 @@ mao_til: .incbin "gfx/mao_til.bin"
 .SECTION ".gfx_extra2_til" SUPERFREE
 extra2_til: .incbin "gfx/extra2_til.bin"
 .ENDS
+
+; homenagem do final (art/redesenho/final.py)
+.SECTION ".gfx_luta_palmas" SUPERFREE
+luta_palmas: .incbin "gfx/luta_palmas.bin"
+.ENDS
+
+.SECTION ".gfx_luta_eras" SUPERFREE
+luta_eras: .incbin "gfx/luta_eras.bin"
+pal_eras: .incbin "gfx/pal_eras.bin"
+povo_til: .incbin "gfx/povo_til.bin"
+.ENDS
+
+; chefes proprios (art/redesenho/chefes.py, veiculos.py, chefes_fx.py)
+.SECTION ".gfx_luta_projecionista" SUPERFREE
+luta_projecionista: .incbin "gfx/luta_projecionista.bin"
+pal_projecionista: .incbin "gfx/pal_projecionista.bin"
+.ENDS
+
+.SECTION ".gfx_luta_contador" SUPERFREE
+luta_contador: .incbin "gfx/luta_contador.bin"
+pal_contador: .incbin "gfx/pal_contador.bin"
+.ENDS
+
+.SECTION ".gfx_luta_megafone" SUPERFREE
+luta_megafone: .incbin "gfx/luta_megafone.bin"
+pal_megafone: .incbin "gfx/pal_megafone.bin"
+.ENDS
+
+.SECTION ".gfx_luta_promotor" SUPERFREE
+luta_promotor: .incbin "gfx/luta_promotor.bin"
+pal_promotor: .incbin "gfx/pal_promotor.bin"
+.ENDS
+
+.SECTION ".gfx_luta_xerife" SUPERFREE
+luta_xerife: .incbin "gfx/luta_xerife.bin"
+pal_xerife: .incbin "gfx/pal_xerife.bin"
+.ENDS
+
+.SECTION ".gfx_luta_forte" SUPERFREE
+luta_forte: .incbin "gfx/luta_forte.bin"
+pal_forte: .incbin "gfx/pal_forte.bin"
+.ENDS
+
+.SECTION ".gfx_luta_encapuzado" SUPERFREE
+luta_encapuzado: .incbin "gfx/luta_encapuzado.bin"
+pal_encapuzado: .incbin "gfx/pal_encapuzado.bin"
+.ENDS
+
+.SECTION ".gfx_luta_inquisidor" SUPERFREE
+luta_inquisidor: .incbin "gfx/luta_inquisidor.bin"
+pal_inquisidor: .incbin "gfx/pal_inquisidor.bin"
+.ENDS
+
+.SECTION ".gfx_luta_lounge" SUPERFREE
+luta_lounge: .incbin "gfx/luta_lounge.bin"
+pal_lounge: .incbin "gfx/pal_lounge.bin"
+.ENDS
+
+.SECTION ".gfx_luta_colecionador" SUPERFREE
+luta_colecionador: .incbin "gfx/luta_colecionador.bin"
+pal_colecionador: .incbin "gfx/pal_colecionador.bin"
+.ENDS
+
+.SECTION ".gfx_luta_critico" SUPERFREE
+luta_critico: .incbin "gfx/luta_critico.bin"
+pal_critico: .incbin "gfx/pal_critico.bin"
+.ENDS
+
+.SECTION ".gfx_maq_helicoptero" SUPERFREE
+maq_helicoptero: .incbin "gfx/maq_helicoptero.bin"
+pal_helicoptero: .incbin "gfx/pal_helicoptero.bin"
+.ENDS
+
+.SECTION ".gfx_maq_avalanche" SUPERFREE
+maq_avalanche: .incbin "gfx/maq_avalanche.bin"
+pal_avalanche: .incbin "gfx/pal_avalanche.bin"
+.ENDS
+
+.SECTION ".gfx_maq_telao" SUPERFREE
+maq_telao: .incbin "gfx/maq_telao.bin"
+pal_telao: .incbin "gfx/pal_telao.bin"
+.ENDS
+
+.SECTION ".gfx_maq_sedan" SUPERFREE
+maq_sedan: .incbin "gfx/maq_sedan.bin"
+pal_sedan: .incbin "gfx/pal_sedan.bin"
+.ENDS
+
+.SECTION ".gfx_maq_onibus" SUPERFREE
+maq_onibus: .incbin "gfx/maq_onibus.bin"
+pal_onibus: .incbin "gfx/pal_onibus.bin"
+.ENDS
+
+.SECTION ".gfx_maq_guincho" SUPERFREE
+maq_guincho: .incbin "gfx/maq_guincho.bin"
+pal_guincho: .incbin "gfx/pal_guincho.bin"
+.ENDS
+
+.SECTION ".gfx_maq_desgovernado" SUPERFREE
+maq_desgovernado: .incbin "gfx/maq_desgovernado.bin"
+pal_desgovernado: .incbin "gfx/pal_desgovernado.bin"
+.ENDS
+
+.SECTION ".gfx_chefes_fx" SUPERFREE
+chefes_fx: .incbin "gfx/chefes_fx.bin"
+pal_palido: .incbin "gfx/pal_palido.bin"
+pal_legado: .incbin "gfx/pal_legado.bin"
+.ENDS
+
+; mecanicas das fases 2 e 5 (art/redesenho/mecanicas.py)
+.SECTION ".gfx_mec_tinta" SUPERFREE
+mec_tinta: .incbin "gfx/mec_tinta.bin"
+.ENDS
+
+.SECTION ".gfx_mec_grafica" SUPERFREE
+mec_grafica: .incbin "gfx/mec_grafica.bin"
+.ENDS
+

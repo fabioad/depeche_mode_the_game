@@ -841,6 +841,7 @@ void soundtest_abre(void)
 {
     u16 i;
 
+    sair = 0;
     /* console e SPC ja inicializados pelo jogo */
     R8(0x2100) = 0x80;
     setMode(BG_MODE1, BG3_MODE1_PRIORITY_HIGH);
@@ -898,5 +899,9 @@ void soundtest_abre(void)
         else
             showFrame();
     }
+    fadeOut();          /* termina com a tela apagada */
+    R8(0x420C) = 0;     /* desliga o HDMA da lista */
+    R8(0x2131) = 0x00;
+    R8(0x2132) = 0xE0;
     spcStop();
 }

@@ -409,3 +409,21 @@ bg24_map:
 bg24_far:
 .incbin "gfx/fase24.far"
 .ENDS
+
+; o telhado ao amanhecer, depois da fase 24 (art/redesenho/final.py)
+.BANK 126
+.SECTION "GFX_FASE25_TIL" KEEP
+bg25_til:
+.incbin "gfx/fase25.pic"
+bg25_tilend:
+bg25_pal:
+.incbin "gfx/fase25.pal"
+.ENDS
+
+.BANK 127
+.SECTION "GFX_FASE25_MAP" KEEP
+bg25_map:
+.incbin "gfx/fase25.map"
+bg25_far:
+.incbin "gfx/fase25.far"
+.ENDS

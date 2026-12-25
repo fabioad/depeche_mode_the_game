@@ -6,6 +6,32 @@ Pasta isolada de trabalho: nada aqui altera `build_fiel/` do repositório.
 > `engine/main.c` e `engine/bg_gfx.asm` são só a foto do dia da migração, e os
 > `impl_*.py` são histórico: já estão aplicados. Não rode de novo: eles
 > regravam `main.c`.
+
+> **Os cenários das 24 fases saem de `fases_ff.py`** (desde 25/12/2026).
+> `stages.py` e `esc_vertical.py` são os geradores antigos: não os rode por cima.
+
+## Cenários (peças do Final Fight recoloridas)
+
+```
+python3 art/redesenho/fases_ff.py 7 13     # fases 07 e 13 -> grava em game/gfx (sem número: todas)
+make -C game
+```
+
+- `fases_ff.py` — ferramentas: recorta peças de `sfx/ffight_gfx/fases` (extraídas por
+  `tools/ffight_gfx.py`; não vão para o GitHub), reduz a 3/4, recolore (`hsv`, `tinge`),
+  desenha letreiros, solo, palcos com escada e buraco nas coordenadas de `fases24.py`.
+- `fases_ff_dados.py` — a receita de cada fase: peças, cores, fundo e nomes.
+  `s.nome(peça, coluna, linha, 'NOME', 'COMPLEMENTO')` põe um letreiro; a linha mínima
+  é 64, para não ficar atrás do contador PUBLIC. As cores da placa saem da parede em
+  volta (`neon=` só mistura um pouco de outra cor) e a letra é a do placar (Fira Sans
+  Condensed Bold). `PANOS` + `pn(n)` = abertura da fase, recortada das panorâmicas
+  próprias de `fontes/` (peça `'a'`; `volta=1` repete no meio da fase); `faixa()` escreve
+  num letreiro que já existe no desenho.
+- As plataformas são pintadas com as cores do solo da própria fase (`fecha`).
+- `snes_bg.py` — conversor: 7 paletas de 15 cores e até 832 tiles, juntando os
+  tiles mais parecidos quando sobram; os que têm letra são os últimos a serem trocados.
+- O BG1 tem céu e janelas transparentes; o BG2 (512 px) rola atrás a 1/4 da velocidade.
+
 Arte gerada por IA (Nano Banana via OpenRouter, `google/gemini-3.1-flash-image`)
 a partir de `fontes/`, convertida para o formato do motor (PVSnesLib).
 
@@ -18,6 +44,11 @@ a partir de `fontes/`, convertida para o formato do motor (PVSnesLib).
   compartilhada de 16 cores (`BASE_JOG`) e grava `out/luta_*.bin` +
   `out/luta_jog_pal.bin` (16 quadros 32×64 por herói; Dave com folhas próprias
   `dave-soco.jpg` / `dave-show.jpg`). `python3 montar.py --gravar`.
+  Martin e Alan saem de `folha_4x4`, que recorta a figura inteira em vez da grade
+  (poses que passavam da linha perdiam os pés).
+- Escala: cada personagem tem uma só, tirada da pose em pé (57 pontos). O caído, o
+  agachado e as poses encolhidas no ar saem menores que o quadro, na proporção certa
+  (`montar.alto_na_escala`), em vez de ampliados até enchê-lo.
 - `inimigos.py` — inimigos e chefes (14 tipos + a Mão de Bronze):
   - prompts em `fontes/inim_<nome>.txt`; folhas 4×4 (2K, verde chroma) em
     `fontes/inim_<nome>.png`; a mão em `fontes/inim_mao.png` (2 quadros 64×64).
@@ -218,8 +249,9 @@ cp art/redesenho/out/luta_{dave,martin,fletch,alan,vince,aceno,jog_pal}.bin game
 
 A fase 13 é exceção: usa `esc_vertical.py`, não `stages.py`; copie do mesmo jeito.
 
-`game/audio/soundbank.*` e `sbNN.bin` são fonte (extraídos da ROM do soundtest) e
-não podem ser regerados; por isso o `make clean` não os apaga.
+`game/audio/soundbank.*` é fonte (extraído da ROM do soundtest) e não pode ser regerado; os
+`sbNN.bin` saem dele por `tools/harmonia.py`. Por isso o `make clean` não os apaga.
+Abertura e músicas: `docs/abertura_e_musicas.md`.
 
 ### Histórico: ordem em que os patches foram aplicados
 
@@ -272,3 +304,10 @@ revoada); a fase 01 foi revalidada como regressão (inimigos e luta normais).
   com `chao=0`; descer do palco em x=441 dispara `z=254→0` com frame 10 e
   pousa em `FR_AGACHA`; pular da plataforma para a rua continua caindo com
   frame 10 e pousa normalmente.
+
+### Pulo da rua para a plataforma (25/12/2026)
+
+- Com CIMA apertado antes ou durante o pulo, o jogador que está na rua em frente ao
+  palco (y > 183) vai para o fundo assim que os pés passam do tampo e pousa em cima
+  (`sobe[]`, em `pula`, `fighter_input` e `fisica`). Sem CIMA, pousa na rua. Inimigos não usam.
+- A sombra do pulo fica no chão que está debaixo do lutador (rua ou tampo do palco).
