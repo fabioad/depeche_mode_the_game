@@ -1,0 +1,14 @@
+# gerados pela compilacao
+*.obj
+*.ps
+*.sym
+*.symfull
+linkfile
+/game/dmgame.log
+/build_fiel/game/dmgame.log
+__pycache__/
+*.pyc
+
+# ROMs que saem do `make` em game/ (as outras .sfc sao fonte de recuperacao e ficam no git)
+/game/dmgame.sfc
+/art/redesenho/out/dmgame_teste.sfc
